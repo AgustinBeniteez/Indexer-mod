@@ -43,6 +43,7 @@ public class ModBlocks {
     // Registra el bloque conector que se coloca en los cofres
     public static final RegistryObject<Block> INDEXER_CONNECTOR = BLOCKS.register("indexer_connector",
             () -> new IndexerConnectorBlock(BlockBehaviour.Properties.of()
+                    .noOcclusion()
                     .mapColor(MapColor.METAL)
                     .instrument(NoteBlockInstrument.IRON_XYLOPHONE)
                     .requiresCorrectToolForDrops()

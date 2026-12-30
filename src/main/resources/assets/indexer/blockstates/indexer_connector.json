@@ -1,12 +1,18 @@
 {
-  "variants": {
-    "facing=north,connected=true": { "model": "indexer:block/indexer_connector" },
-    "facing=east,connected=true": { "model": "indexer:block/indexer_connector", "y": 90 },
-    "facing=south,connected=true": { "model": "indexer:block/indexer_connector", "y": 180 },
-    "facing=west,connected=true": { "model": "indexer:block/indexer_connector", "y": 270 },
-    "facing=north,connected=false": { "model": "indexer:block/indexer_connector_disconnected" },
-    "facing=east,connected=false": { "model": "indexer:block/indexer_connector_disconnected", "y": 90 },
-    "facing=south,connected=false": { "model": "indexer:block/indexer_connector_disconnected", "y": 180 },
-    "facing=west,connected=false": { "model": "indexer:block/indexer_connector_disconnected", "y": 270 }
-  }
+  "multipart": [
+    {"when": {"facing": "north", "connected": "true"}, "apply": {"model": "indexer:block/indexer_connector"}},
+    {"when": {"facing": "east", "connected": "true"}, "apply": {"model": "indexer:block/indexer_connector", "y": 90}},
+    {"when": {"facing": "south", "connected": "true"}, "apply": {"model": "indexer:block/indexer_connector", "y": 180}},
+    {"when": {"facing": "west", "connected": "true"}, "apply": {"model": "indexer:block/indexer_connector", "y": 270}},
+    {"when": {"facing": "north", "connected": "false"}, "apply": {"model": "indexer:block/indexer_connector_disconnected"}},
+    {"when": {"facing": "east", "connected": "false"}, "apply": {"model": "indexer:block/indexer_connector_disconnected", "y": 90}},
+    {"when": {"facing": "south", "connected": "false"}, "apply": {"model": "indexer:block/indexer_connector_disconnected", "y": 180}},
+    {"when": {"facing": "west", "connected": "false"}, "apply": {"model": "indexer:block/indexer_connector_disconnected", "y": 270}},
+    {"when": {"north": "true"}, "apply": {"model": "indexer:block/indexer_connector_arm"}},
+    {"when": {"east": "true"}, "apply": {"model": "indexer:block/indexer_connector_arm", "y": 90}},
+    {"when": {"south": "true"}, "apply": {"model": "indexer:block/indexer_connector_arm", "y": 180}},
+    {"when": {"west": "true"}, "apply": {"model": "indexer:block/indexer_connector_arm", "y": 270}},
+    {"when": {"up": "true"}, "apply": {"model": "indexer:block/indexer_connector_arm", "x": 270}},
+    {"when": {"down": "true"}, "apply": {"model": "indexer:block/indexer_connector_arm", "x": 90}}
+  ]
 }

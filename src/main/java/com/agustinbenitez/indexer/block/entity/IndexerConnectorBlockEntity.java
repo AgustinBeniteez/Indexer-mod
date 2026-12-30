@@ -1,6 +1,8 @@
 package com.agustinbenitez.indexer.block.entity;
 
 import com.agustinbenitez.indexer.block.IndexerConnectorBlock;
+import com.agustinbenitez.indexer.block.IndexerControllerBlock;
+import com.agustinbenitez.indexer.block.IndexerPipeBlock;
 import com.agustinbenitez.indexer.init.ModBlockEntities;
 import com.agustinbenitez.indexer.init.ModItems;
 import com.agustinbenitez.indexer.inventory.IndexerConnectorMenu;
@@ -21,6 +23,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 // ChestMenu import removed as we now use IndexerConnectorMenu
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 // ChestBlock import removed as we now use generic Container interface
 import net.minecraft.world.level.block.entity.BlockEntity;
 // ChestBlockEntity import removed as we now use generic Container interface
@@ -38,6 +41,8 @@ public class IndexerConnectorBlockEntity extends RandomizableContainerBlockEntit
     private int tickCounter = 0;
     private List<ItemStack> filterItems = new ArrayList<>();
     private BlockPos connectedContainerPos = null;
+    // En un cofre doble la posición principal puede no tocar al conector.
+    private Direction containerDirection;
     private net.minecraft.core.NonNullList<ItemStack> items = net.minecraft.core.NonNullList.withSize(BASE_FILTER_SLOTS,
             ItemStack.EMPTY);
 
@@ -135,24 +140,30 @@ public class IndexerConnectorBlockEntity extends RandomizableContainerBlockEntit
         if (level.isClientSide())
             return;
 
-        // Actualizar estado de conexión periódicamente (cada 1 segundo/20 ticks)
-        entity.tickCounter++;
-        if (entity.tickCounter >= 20) {
-            entity.tickCounter = 0;
-
-            boolean isConnected = IndexerConnectorBlock.isConnectedToController(level, pos);
-            if (state.getValue(IndexerConnectorBlock.CONNECTED) != isConnected) {
-                level.setBlock(pos, state.setValue(IndexerConnectorBlock.CONNECTED, isConnected),
-                        net.minecraft.world.level.block.Block.UPDATE_ALL);
-            }
-        }
-
-        // Verificar si hay un contenedor conectado
-        BlockPos previousContainerPos = entity.connectedContainerPos;
+        Direction previousDirection = entity.containerDirection;
         entity.updateConnectedContainer();
+        // También reconstruye los brazos de los conectores guardados antes de la versión 2.0.
+        if (++entity.tickCounter >= 20 || previousDirection != entity.containerDirection) {
+            entity.tickCounter = 0;
+            entity.refreshConnections();
+        }
+    }
 
-        // Ya no enviamos mensajes de notificación al chat cuando se conecta un
-        // contenedor
+    public void refreshConnections() {
+        if (level == null || level.isClientSide()) return;
+
+        BlockState state = getBlockState();
+        BlockState updated = state.setValue(IndexerConnectorBlock.CONNECTED,
+                IndexerConnectorBlock.isConnectedToController(level, worldPosition));
+        for (Direction direction : Direction.values()) {
+            Block neighbor = level.getBlockState(worldPosition.relative(direction)).getBlock();
+            boolean attached = direction == containerDirection || neighbor instanceof IndexerPipeBlock
+                    || neighbor instanceof IndexerControllerBlock;
+            updated = updated.setValue(IndexerPipeBlock.getPropertyForDirection(direction), attached);
+        }
+        if (updated != state) {
+            level.setBlock(worldPosition, updated, Block.UPDATE_CLIENTS);
+        }
     }
 
     public void updateConnectedContainer() {
@@ -160,6 +171,7 @@ public class IndexerConnectorBlockEntity extends RandomizableContainerBlockEntit
             return;
 
         BlockPos oldContainerPos = this.connectedContainerPos;
+        this.containerDirection = null;
         this.connectedContainerPos = null;
 
         // Buscar cualquier tipo de inventario adyacente (solo laterales)
@@ -192,6 +204,7 @@ public class IndexerConnectorBlockEntity extends RandomizableContainerBlockEntit
                 if (isContainerAlreadyConnected(targetContainerPos)) {
                     continue; // probar otra dirección
                 }
+                this.containerDirection = direction;
                 this.connectedContainerPos = targetContainerPos;
 
                 this.setChanged();
