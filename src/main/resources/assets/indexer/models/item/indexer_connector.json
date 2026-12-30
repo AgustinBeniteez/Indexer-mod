@@ -1,3 +1,6 @@
 {
-  "parent": "indexer:block/indexer_connector"
+  "parent": "indexer:block/indexer_connector",
+  "display": {
+    "gui": { "rotation": [30, 225, 0], "scale": [1.15, 1.15, 1.15] }
+  }
 }

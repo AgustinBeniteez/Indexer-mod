@@ -1,12 +1,23 @@
 {
-  "parent": "block/cube",
+  "parent": "minecraft:block/block",
   "textures": {
     "particle": "indexer:block/indexer_connector_front",
-    "down": "indexer:block/indexer_connector_side",
-    "up": "indexer:block/indexer_connector_top",
-    "north": "indexer:block/indexer_connector_front",
-    "east": "indexer:block/indexer_connector_side",
-    "south": "indexer:block/indexer_connector_side",
-    "west": "indexer:block/indexer_connector_side"
-  }
+    "front": "indexer:block/indexer_connector_front",
+    "top": "indexer:block/indexer_connector_top",
+    "side": "indexer:block/indexer_connector_side"
+  },
+  "elements": [
+    {
+      "from": [4, 4, 4],
+      "to": [12, 12, 12],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#front" },
+        "east":  { "uv": [0, 0, 16, 16], "texture": "#side" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#side" },
+        "west":  { "uv": [0, 0, 16, 16], "texture": "#side" },
+        "up":    { "uv": [0, 0, 16, 16], "texture": "#top" },
+        "down":  { "uv": [0, 0, 16, 16], "texture": "#side" }
+      }
+    }
+  ]
 }

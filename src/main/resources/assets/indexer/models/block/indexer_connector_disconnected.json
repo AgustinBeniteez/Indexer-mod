@@ -1,12 +1,6 @@
 {
-  "parent": "block/cube",
+  "parent": "indexer:block/indexer_connector",
   "textures": {
-    "particle": "indexer:block/indexer_connector_front",
-    "down": "indexer:block/indexer_connector_side",
-    "up": "indexer:block/indexer_connector_top_off",
-    "north": "indexer:block/indexer_connector_front",
-    "east": "indexer:block/indexer_connector_side",
-    "south": "indexer:block/indexer_connector_side",
-    "west": "indexer:block/indexer_connector_side"
+    "top": "indexer:block/indexer_connector_top_off"
   }
 }

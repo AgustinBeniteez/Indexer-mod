@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.network.chat.Component;
@@ -50,21 +51,49 @@ import java.util.concurrent.ConcurrentHashMap;
 public class IndexerConnectorBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty CONNECTED = BooleanProperty.create("connected");
-    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 16, 16);
+    private static final VoxelShape CORE = Block.box(4, 4, 4, 12, 12, 12);
+    private static final Map<Direction, VoxelShape> ARMS = Map.of(
+            Direction.NORTH, Shapes.or(Block.box(6, 6, 2, 10, 10, 4), Block.box(5, 5, 0, 11, 11, 2)),
+            Direction.SOUTH, Shapes.or(Block.box(6, 6, 12, 10, 10, 14), Block.box(5, 5, 14, 11, 11, 16)),
+            Direction.WEST, Shapes.or(Block.box(2, 6, 6, 4, 10, 10), Block.box(0, 5, 5, 2, 11, 11)),
+            Direction.EAST, Shapes.or(Block.box(12, 6, 6, 14, 10, 10), Block.box(14, 5, 5, 16, 11, 11)),
+            Direction.DOWN, Shapes.or(Block.box(6, 2, 6, 10, 4, 10), Block.box(5, 0, 5, 11, 2, 11)),
+            Direction.UP, Shapes.or(Block.box(6, 12, 6, 10, 14, 10), Block.box(5, 14, 5, 11, 16, 11)));
+
+    // La orientación de la pantalla y el estado del controlador no cambian la forma.
+    private static final VoxelShape[] SHAPES = createShapes();
+
+    private static VoxelShape[] createShapes() {
+        VoxelShape[] shapes = new VoxelShape[1 << Direction.values().length];
+        shapes[0] = CORE;
+        for (int mask = 1; mask < shapes.length; mask++) {
+            int bit = Integer.numberOfTrailingZeros(mask);
+            shapes[mask] = Shapes.or(shapes[mask & (mask - 1)], ARMS.get(Direction.values()[bit]));
+        }
+        return shapes;
+    }
     
     // Mapa para rastrear si un bloque fue roto en modo creativo
     private static final Map<BlockPos, Boolean> creativeModeBreaks = new ConcurrentHashMap<>();
 
     public IndexerConnectorBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any()
-            .setValue(FACING, Direction.NORTH)
-            .setValue(CONNECTED, false));
+        BlockState state = this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(CONNECTED, false);
+        for (Direction direction : Direction.values()) {
+            state = state.setValue(IndexerPipeBlock.getPropertyForDirection(direction), false);
+        }
+        this.registerDefaultState(state);
     }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        int mask = 0;
+        for (Direction direction : Direction.values()) {
+            if (state.getValue(IndexerPipeBlock.getPropertyForDirection(direction))) {
+                mask |= 1 << direction.ordinal();
+            }
+        }
+        return SHAPES[mask];
     }
 
     @Override
@@ -101,6 +130,9 @@ public class IndexerConnectorBlock extends BaseEntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, CONNECTED);
+        for (Direction direction : Direction.values()) {
+            builder.add(IndexerPipeBlock.getPropertyForDirection(direction));
+        }
     }
 
     @Override
@@ -112,22 +144,13 @@ public class IndexerConnectorBlock extends BaseEntityBlock {
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
         super.neighborChanged(state, level, pos, block, fromPos, isMoving);
         
-        // Verificar si hay un contenedor adyacente
-        BlockEntity entity = level.getBlockEntity(pos);
-        if (entity instanceof IndexerConnectorBlockEntity) {
-            ((IndexerConnectorBlockEntity) entity).updateConnectedContainer();
-            
-            // Notificar a los controladores cercanos sobre el cambio
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof IndexerConnectorBlockEntity connector) {
+            connector.updateConnectedContainer();
+            connector.refreshConnections();
             notifyNearbyControllers(level, pos);
         }
-        
-        // Actualizar el estado de conexión con el controlador
-        boolean isConnected = isConnectedToController(level, pos);
-        if (state.getValue(CONNECTED) != isConnected) {
-            level.setBlock(pos, state.setValue(CONNECTED, isConnected), Block.UPDATE_ALL);
-        }
     }
-    
+
     private void notifyNearbyControllers(Level level, BlockPos pos) {
         if (level.isClientSide()) return;
         
@@ -167,7 +190,7 @@ public class IndexerConnectorBlock extends BaseEntityBlock {
         return new IndexerConnectorBlockEntity(pos, state);
     }
 
-    // Al colocar: vincular al contenedor inferior y avisar por chat
+    // Al colocar: vincular al contenedor lateral y avisar por chat
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
@@ -175,8 +198,8 @@ public class IndexerConnectorBlock extends BaseEntityBlock {
 
         BlockEntity entity = level.getBlockEntity(pos);
         if (entity instanceof IndexerConnectorBlockEntity connector) {
-            // Forzar actualización: encontrará primero el contenedor de abajo si existe
             connector.updateConnectedContainer();
+            connector.refreshConnections();
             if (connector.getConnectedContainerPos() != null) {
                 if (placer instanceof Player player) {
                     player.sendSystemMessage(Component.translatable("message.indexer.connector.connected_container"));
