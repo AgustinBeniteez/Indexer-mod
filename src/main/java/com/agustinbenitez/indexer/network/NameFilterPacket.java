@@ -11,7 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record NameFilterPacket(int slotIndex, String customName) implements CustomPacketPayload {
     public static final Type<NameFilterPacket> TYPE = new Type<>(
@@ -27,19 +27,17 @@ public record NameFilterPacket(int slotIndex, String customName) implements Cust
         return TYPE;
     }
 
-    public void handle(CustomPayloadEvent.Context context) {
-        context.enqueueWork(() -> {
-            ServerPlayer player = context.getSender();
-            if (player != null) {
-                ItemStack itemStack = player.getInventory().getItem(this.slotIndex);
+    public void handle(IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !customName.isBlank()
+                && slotIndex >= 0 && slotIndex < player.getInventory().getContainerSize()) {
+            ItemStack itemStack = player.getInventory().getItem(this.slotIndex);
 
-                if (itemStack.getItem() instanceof NameFilterItem) {
-                    itemStack.set(ModDataComponents.CUSTOM_NAME.get(), this.customName);
+            if (itemStack.getItem() instanceof NameFilterItem) {
+                itemStack.set(ModDataComponents.CUSTOM_NAME.get(), this.customName);
 
-                    player.sendSystemMessage(
-                            Component.translatable("message.indexer.name_filter.name_updated", this.customName));
-                }
+                player.sendSystemMessage(
+                        Component.translatable("message.indexer.name_filter.name_updated", this.customName));
             }
-        });
+        }
     }
 }

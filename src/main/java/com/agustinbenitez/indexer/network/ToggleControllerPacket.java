@@ -7,7 +7,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record ToggleControllerPacket() implements CustomPacketPayload {
     public static final Type<ToggleControllerPacket> TYPE = new Type<>(
@@ -21,14 +21,11 @@ public record ToggleControllerPacket() implements CustomPacketPayload {
         return TYPE;
     }
 
-    public void handle(CustomPayloadEvent.Context context) {
-        context.enqueueWork(() -> {
-            ServerPlayer player = context.getSender();
-            if (player != null && player.containerMenu instanceof IndexerControllerNetworkMenu menu) {
-                if (menu.getBlockEntity() != null) {
-                    menu.getBlockEntity().toggleEnabled();
-                }
+    public void handle(IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof IndexerControllerNetworkMenu menu) {
+            if (menu.getBlockEntity() != null) {
+                menu.getBlockEntity().toggleEnabled();
             }
-        });
+        }
     }
 }

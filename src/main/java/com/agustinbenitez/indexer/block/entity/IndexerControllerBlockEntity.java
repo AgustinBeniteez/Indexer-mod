@@ -1384,7 +1384,7 @@ public class IndexerControllerBlockEntity extends BlockEntity implements MenuPro
 
     private String getContainerTypeName(BlockEntity blockEntity) {
         // Usar el ResourceLocation del bloque para obtener un nombre consistente
-        ResourceLocation blockId = net.minecraftforge.registries.ForgeRegistries.BLOCKS
+        ResourceLocation blockId = net.minecraft.core.registries.BuiltInRegistries.BLOCK
                 .getKey(blockEntity.getBlockState().getBlock());
         if (blockId != null) {
             String path = blockId.getPath();
@@ -1438,7 +1438,7 @@ public class IndexerControllerBlockEntity extends BlockEntity implements MenuPro
             ItemStack stack = container.getItem(i);
             if (!stack.isEmpty()) {
                 // Usar el ResourceLocation del item en lugar del description ID
-                ResourceLocation itemLocation = net.minecraftforge.registries.ForgeRegistries.ITEMS
+                ResourceLocation itemLocation = net.minecraft.core.registries.BuiltInRegistries.ITEM
                         .getKey(stack.getItem());
                 if (itemLocation != null) {
                     String itemKey = itemLocation.toString();

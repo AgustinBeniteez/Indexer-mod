@@ -2,17 +2,12 @@ package com.agustinbenitez.indexer.network;
 
 import com.agustinbenitez.indexer.IndexerMod;
 import com.agustinbenitez.indexer.block.entity.IndexerControllerBlockEntity;
-import com.agustinbenitez.indexer.screen.IndexerControllerNetworkScreen;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.network.CustomPayloadEvent;
-import net.minecraftforge.fml.DistExecutor;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -46,17 +41,6 @@ public record ContainerListUpdatePacket(List<NetworkContainerData> containers) i
     @Override
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;
-    }
-
-    public void handle(CustomPayloadEvent.Context context) {
-        context.enqueueWork(() -> {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
-                Minecraft mc = Minecraft.getInstance();
-                if (mc.screen instanceof IndexerControllerNetworkScreen screen) {
-                    screen.updateContainerListFromServer(containers);
-                }
-            });
-        });
     }
 
     public static class NetworkContainerData {

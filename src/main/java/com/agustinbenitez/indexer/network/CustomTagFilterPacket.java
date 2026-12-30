@@ -11,7 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record CustomTagFilterPacket(int slotIndex, String customTag) implements CustomPacketPayload {
     public static final Type<CustomTagFilterPacket> TYPE = new Type<>(
@@ -28,19 +28,17 @@ public record CustomTagFilterPacket(int slotIndex, String customTag) implements 
         return TYPE;
     }
 
-    public void handle(CustomPayloadEvent.Context context) {
-        context.enqueueWork(() -> {
-            ServerPlayer player = context.getSender();
-            if (player != null) {
-                ItemStack itemStack = player.getInventory().getItem(this.slotIndex);
+    public void handle(IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && !customTag.isBlank()
+                && slotIndex >= 0 && slotIndex < player.getInventory().getContainerSize()) {
+            ItemStack itemStack = player.getInventory().getItem(this.slotIndex);
 
-                if (itemStack.getItem() instanceof CustomTagFilterItem) {
-                    itemStack.set(ModDataComponents.CUSTOM_TAG.get(), this.customTag);
+            if (itemStack.getItem() instanceof CustomTagFilterItem) {
+                itemStack.set(ModDataComponents.CUSTOM_TAG.get(), this.customTag);
 
-                    player.sendSystemMessage(
-                            Component.translatable("message.indexer.custom_filter.tag_updated", this.customTag));
-                }
+                player.sendSystemMessage(
+                        Component.translatable("message.indexer.custom_filter.tag_updated", this.customTag));
             }
-        });
+        }
     }
 }

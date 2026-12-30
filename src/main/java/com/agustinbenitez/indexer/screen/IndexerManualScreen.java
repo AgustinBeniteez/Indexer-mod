@@ -20,8 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.Util;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraft.client.Minecraft;
 import com.mojang.math.Axis;
 import java.io.InputStreamReader;
@@ -35,7 +33,6 @@ import java.util.Optional;
 /**
  * Pantalla GUI para el manual del Indexer.
  */
-@OnlyIn(Dist.CLIENT)
 public class IndexerManualScreen extends Screen {
     private static final int SCREEN_WIDTH = 271;
     private static final int SCREEN_HEIGHT = 180;
@@ -531,9 +528,9 @@ public class IndexerManualScreen extends Screen {
             String tagName = obj.get("tag").getAsString();
             // Esto es client side, a veces es tricky obtener tags.
             // Para simplificar, hardcodeamos los más comunes o intentamos resolver.
-            if (tagName.equals("forge:ingots/iron"))
+            if (tagName.equals("c:ingots/iron"))
                 return new ItemStack(Items.IRON_INGOT);
-            if (tagName.equals("forge:nuggets/gold"))
+            if (tagName.equals("c:nuggets/gold"))
                 return new ItemStack(Items.GOLD_NUGGET);
 
             // Intento generico:

@@ -1,10 +1,10 @@
 modLoader="javafml"
-loaderVersion="[52,)"
+loaderVersion="[4,)"
 license="MIT"
 
 [[mods]]
 modId="indexer"
-version="2.0.0"
+version="${version}"
 displayName="Indexer"
 authors="AgustinBenitez"
 logoFile="assets/indexer/textures/gui/logo.png"
@@ -14,15 +14,15 @@ Download new versions at: https://www.curseforge.com/minecraft/mc-mods/indexer
 Video Tutorial : https://youtu.be/rm9Hx_9Qvbw'''
 
 [[dependencies.indexer]]
-modId="forge"
-mandatory=true
-versionRange="[52,)"
+modId="neoforge"
+type="required"
+versionRange="[21.1.269,21.2)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.indexer]]
     modId="minecraft"
-    mandatory=true
-    versionRange="[1.21.1, 1.22)"
+    type="required"
+    versionRange="[1.21.1]"
     ordering="NONE"
     side="BOTH"

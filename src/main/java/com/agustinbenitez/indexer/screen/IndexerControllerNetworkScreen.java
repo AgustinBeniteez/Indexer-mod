@@ -15,13 +15,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.core.BlockPos;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.text.DecimalFormat;
 import java.util.*;
 
-@OnlyIn(Dist.CLIENT)
 public class IndexerControllerNetworkScreen extends AbstractContainerScreen<IndexerControllerNetworkMenu> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("indexer",
             "textures/gui/indexer_controller_network_gui.png");

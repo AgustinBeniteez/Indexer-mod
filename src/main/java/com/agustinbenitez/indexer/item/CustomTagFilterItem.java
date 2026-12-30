@@ -2,7 +2,6 @@ package com.agustinbenitez.indexer.item;
 
 import com.agustinbenitez.indexer.init.ModDataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.registries.RegistryObject;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -10,9 +9,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.DistExecutor;
 
 import net.minecraft.world.item.Item.TooltipContext;
 
@@ -34,18 +30,10 @@ public class CustomTagFilterItem extends Item {
             if (hand == InteractionHand.OFF_HAND) {
                 slotIndex = 40; // Slot de la mano secundaria
             }
-            openCustomTagFilterScreen(itemStack, slotIndex);
+            com.agustinbenitez.indexer.client.ClientSetup.openCustomTagFilterScreen(itemStack, slotIndex);
         }
 
         return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide);
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private void openCustomTagFilterScreen(ItemStack itemStack, int slotIndex) {
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
-            net.minecraft.client.Minecraft.getInstance().setScreen(
-                    new com.agustinbenitez.indexer.screen.CustomTagFilterScreen(itemStack, slotIndex));
-        });
     }
 
     @Override

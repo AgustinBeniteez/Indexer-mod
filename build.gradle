@@ -1,97 +1,64 @@
-buildscript {
-    repositories {
-        maven { url = 'https://maven.minecraftforge.net' }
-        mavenCentral()
-    }
-    dependencies {
-        classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '6.0.+'
-    }
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.152'
 }
-
-apply plugin: 'eclipse'
-apply plugin: 'maven-publish'
-apply plugin: 'net.minecraftforge.gradle'
 
 version = '2.0.0'
 group = 'com.agustinbenitez.indexer'
-archivesBaseName = 'indexer-forge-1.21.1-v'
+base.archivesName = 'indexer-neoforge-1.21.1-v'
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-minecraft {
-    mappings channel: 'official', version: '1.21.1'
-    // Forge 1.21.1 uses Mojang's official names at runtime, including on dedicated servers.
-    reobf = false
+sourceSets {
+    gameTest {
+        compileClasspath += sourceSets.main.output
+    }
+}
 
-    copyIdeResources = true
+neoForge {
+    version = '21.1.269'
+    addModdingDependenciesTo sourceSets.gameTest
 
     runs {
         client {
-            workingDirectory project.file('run')
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-            property 'forge.enabledGameTestNamespaces', 'indexer'
-            mods {
-                indexer {
-                    source sourceSets.main
-                }
-            }
+            client()
+            gameDirectory = file('run/neoforge-client')
         }
-
         server {
-            workingDirectory project.file('run')
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-            property 'forge.enabledGameTestNamespaces', 'indexer'
-            mods {
-                indexer {
-                    source sourceSets.main
-                }
-            }
+            server()
+            gameDirectory = file('run/neoforge-server')
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file('build/gameTestServer')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'indexer'
+        }
+    }
+
+    mods {
+        indexer {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gameTest
         }
     }
 }
 
-dependencies {
-    minecraft 'net.minecraftforge:forge:1.21.1-52.1.8'
-    implementation 'net.sf.jopt-simple:jopt-simple:5.0.4'
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
 }
 
-configurations.all {
-    resolutionStrategy {
-        force 'net.sf.jopt-simple:jopt-simple:5.0.4'
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand version: project.version
     }
 }
 
 jar {
     manifest {
-        attributes([
-            "Specification-Title": "indexer",
-            "Specification-Vendor": "AgustinBenitez",
-            "Specification-Version": "1",
-            "Implementation-Title": project.name,
-            "Implementation-Version": project.jar.archiveVersion,
-            "Implementation-Vendor": "AgustinBenitez",
-            "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
-        ])
-    }
-}
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            artifact jar
-        }
-    }
-    repositories {
-        maven {
-            url "file://${project.projectDir}/mcmodsrepo"
-        }
-    }
-}
-
-sourceSets {
-    main {
-        output.setResourcesDir(file("${buildDir}/classes/java/main"))
+        attributes 'Implementation-Title': project.name,
+                   'Implementation-Version': project.version,
+                   'Implementation-Vendor': 'AgustinBenitez'
     }
 }

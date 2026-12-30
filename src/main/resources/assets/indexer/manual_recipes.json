@@ -22,7 +22,7 @@
     ],
     "key": {
       "L": { "item": "minecraft:leather" },
-      "I": { "tag": "forge:ingots/iron" }
+      "I": { "tag": "c:ingots/iron" }
     },
     "result": { "item": "indexer:base_filter" }
   },
@@ -34,7 +34,7 @@
       "NTN"
     ],
     "key": {
-      "N": { "tag": "forge:nuggets/gold" },
+      "N": { "tag": "c:nuggets/gold" },
       "T": { "item": "minecraft:repeater" },
       "S": { "item": "minecraft:redstone" }
     },
@@ -76,7 +76,7 @@
       "ICI"
     ],
     "key": {
-      "I": { "tag": "forge:ingots/iron" },
+      "I": { "tag": "c:ingots/iron" },
       "R": { "item": "minecraft:redstone" },
       "H": { "item": "minecraft:hopper" },
       "C": { "item": "minecraft:chest" }
@@ -91,7 +91,7 @@
       "IPI"
     ],
     "key": {
-      "I": { "tag": "forge:ingots/iron" },
+      "I": { "tag": "c:ingots/iron" },
       "H": { "item": "minecraft:hopper" },
       "R": { "item": "minecraft:redstone" },
       "C": { "item": "minecraft:chest" },
@@ -137,7 +137,7 @@
       "ITI"
     ],
     "key": {
-      "I": { "tag": "forge:ingots/iron" },
+      "I": { "tag": "c:ingots/iron" },
       "T": { "item": "minecraft:redstone_torch" },
       "R": { "item": "minecraft:redstone" },
       "F": { "item": "minecraft:item_frame" }
@@ -152,7 +152,7 @@
       "III"
     ],
     "key": {
-      "I": { "tag": "forge:ingots/iron" },
+      "I": { "tag": "c:ingots/iron" },
       "B": { "item": "minecraft:iron_block" },
       "R": { "item": "minecraft:repeater" },
       "C": { "item": "minecraft:chest" }
@@ -168,7 +168,7 @@
     ],
     "key": {
       "S": { "item": "indexer:screen" },
-      "I": { "tag": "forge:ingots/iron" },
+      "I": { "tag": "c:ingots/iron" },
       "R": { "item": "minecraft:redstone" },
       "C": { "item": "indexer:chip_manager" },
       "B": { "item": "minecraft:chest" }
@@ -190,7 +190,7 @@
       "III"
     ],
     "key": {
-      "I": { "tag": "forge:ingots/iron" }
+      "I": { "tag": "c:ingots/iron" }
     },
     "result": { "item": "indexer:indexer_pipe", "count": 10 }
   },

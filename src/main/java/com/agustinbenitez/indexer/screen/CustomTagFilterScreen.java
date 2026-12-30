@@ -10,7 +10,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -86,7 +85,7 @@ public class CustomTagFilterScreen extends Screen {
         }
 
         // Generar sugerencias basadas en items registrados
-        this.suggestions = ForgeRegistries.ITEMS.getKeys().stream()
+        this.suggestions = net.minecraft.core.registries.BuiltInRegistries.ITEM.keySet().stream()
                 .map(ResourceLocation::toString)
                 .filter(itemName -> itemName.toLowerCase().contains(text.toLowerCase()))
                 .limit(10)
@@ -96,8 +95,8 @@ public class CustomTagFilterScreen extends Screen {
         List<String> commonTags = List.of(
                 "minecraft:logs", "minecraft:planks", "minecraft:stone_bricks",
                 "minecraft:wool", "minecraft:flowers", "minecraft:saplings",
-                "forge:ingots", "forge:gems", "forge:ores", "forge:dusts",
-                "forge:storage_blocks", "forge:tools", "forge:armor");
+                "c:ingots", "c:gems", "c:ores", "c:dusts",
+                "c:storage_blocks", "c:tools", "c:armor");
 
         for (String tag : commonTags) {
             if (tag.toLowerCase().contains(text.toLowerCase()) && !this.suggestions.contains(tag)) {

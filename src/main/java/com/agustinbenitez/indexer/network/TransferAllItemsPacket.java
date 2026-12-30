@@ -7,7 +7,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record TransferAllItemsPacket() implements CustomPacketPayload {
     public static final Type<TransferAllItemsPacket> TYPE = new Type<>(
@@ -21,12 +21,9 @@ public record TransferAllItemsPacket() implements CustomPacketPayload {
         return TYPE;
     }
 
-    public void handle(CustomPayloadEvent.Context context) {
-        context.enqueueWork(() -> {
-            ServerPlayer player = context.getSender();
-            if (player != null && player.containerMenu instanceof DropBoxMenu menu) {
-                menu.transferAllItemsToDropBox(player);
-            }
-        });
+    public void handle(IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof DropBoxMenu menu) {
+            menu.transferAllItemsToDropBox(player);
+        }
     }
 }

@@ -1,122 +1,45 @@
 package com.agustinbenitez.indexer.network;
 
-import com.agustinbenitez.indexer.IndexerMod;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
+import com.agustinbenitez.indexer.client.ClientSetup;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.network.ChannelBuilder;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.SimpleChannel;
-import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
-@Mod.EventBusSubscriber(modid = IndexerMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
-public class ModNetworking {
-        public static final SimpleChannel CHANNEL = ChannelBuilder.named(
-                        ResourceLocation.fromNamespaceAndPath(IndexerMod.MOD_ID, "main"))
-                        .networkProtocolVersion(1)
-                        .simpleChannel();
+public final class ModNetworking {
+    private ModNetworking() {}
 
-        @SubscribeEvent
-        public static void register(FMLCommonSetupEvent event) {
-                int id = 0;
+    public static void register(RegisterPayloadHandlersEvent event) {
+        var registrar = event.registrar("1");
+        registrar.playToServer(ToggleControllerPacket.TYPE, ToggleControllerPacket.STREAM_CODEC,
+                ToggleControllerPacket::handle);
+        registrar.playToServer(TransferAllItemsPacket.TYPE, TransferAllItemsPacket.STREAM_CODEC,
+                TransferAllItemsPacket::handle);
+        registrar.playToServer(RefreshNetworkPacket.TYPE, RefreshNetworkPacket.STREAM_CODEC,
+                RefreshNetworkPacket::handle);
+        registrar.playToServer(CustomTagFilterPacket.TYPE, CustomTagFilterPacket.STREAM_CODEC,
+                CustomTagFilterPacket::handle);
+        registrar.playToServer(AttributeFilterPacket.TYPE, AttributeFilterPacket.STREAM_CODEC,
+                AttributeFilterPacket::handle);
+        registrar.playToServer(NameFilterPacket.TYPE, NameFilterPacket.STREAM_CODEC,
+                NameFilterPacket::handle);
+        registrar.playToServer(RequestManagerItemsPacket.TYPE, RequestManagerItemsPacket.STREAM_CODEC,
+                RequestManagerItemsPacket::handle);
+        registrar.playToServer(ExtractItemFromManagerPacket.TYPE, ExtractItemFromManagerPacket.STREAM_CODEC,
+                ExtractItemFromManagerPacket::handle);
+        registrar.playToServer(CancelExtractionFromManagerPacket.TYPE, CancelExtractionFromManagerPacket.STREAM_CODEC,
+                CancelExtractionFromManagerPacket::handle);
+        registrar.playToClient(ContainerListUpdatePacket.TYPE, ContainerListUpdatePacket.STREAM_CODEC,
+                (packet, context) -> ClientSetup.updateContainers(packet));
+        registrar.playToClient(ManagerItemsUpdatePacket.TYPE, ManagerItemsUpdatePacket.STREAM_CODEC,
+                (packet, context) -> ClientSetup.updateManagerItems(packet));
+    }
 
-                CHANNEL.messageBuilder(ToggleControllerPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                                .encoder((msg, buf) -> ToggleControllerPacket.STREAM_CODEC
-                                                .encode((RegistryFriendlyByteBuf) buf, msg))
-                                .decoder(buf -> ToggleControllerPacket.STREAM_CODEC
-                                                .decode((RegistryFriendlyByteBuf) buf))
-                                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
-                                .add();
+    public static void sendToServer(CustomPacketPayload message) {
+        PacketDistributor.sendToServer(message);
+    }
 
-                CHANNEL.messageBuilder(TransferAllItemsPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                                .encoder((msg, buf) -> TransferAllItemsPacket.STREAM_CODEC
-                                                .encode((RegistryFriendlyByteBuf) buf, msg))
-                                .decoder(buf -> TransferAllItemsPacket.STREAM_CODEC
-                                                .decode((RegistryFriendlyByteBuf) buf))
-                                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
-                                .add();
-
-                CHANNEL.messageBuilder(RefreshNetworkPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                                .encoder((msg, buf) -> RefreshNetworkPacket.STREAM_CODEC
-                                                .encode((RegistryFriendlyByteBuf) buf, msg))
-                                .decoder(buf -> RefreshNetworkPacket.STREAM_CODEC.decode((RegistryFriendlyByteBuf) buf))
-                                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
-                                .add();
-
-                CHANNEL.messageBuilder(ContainerListUpdatePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                                .encoder((msg, buf) -> ContainerListUpdatePacket.STREAM_CODEC
-                                                .encode((RegistryFriendlyByteBuf) buf, msg))
-                                .decoder(buf -> ContainerListUpdatePacket.STREAM_CODEC
-                                                .decode((RegistryFriendlyByteBuf) buf))
-                                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
-                                .add();
-
-                CHANNEL.messageBuilder(CustomTagFilterPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                                .encoder((msg, buf) -> CustomTagFilterPacket.STREAM_CODEC
-                                                .encode((RegistryFriendlyByteBuf) buf, msg))
-                                .decoder(buf -> CustomTagFilterPacket.STREAM_CODEC
-                                                .decode((RegistryFriendlyByteBuf) buf))
-                                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
-                                .add();
-
-                CHANNEL.messageBuilder(AttributeFilterPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                                .encoder((msg, buf) -> AttributeFilterPacket.STREAM_CODEC
-                                                .encode((RegistryFriendlyByteBuf) buf, msg))
-                                .decoder(buf -> AttributeFilterPacket.STREAM_CODEC
-                                                .decode((RegistryFriendlyByteBuf) buf))
-                                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
-                                .add();
-
-                CHANNEL.messageBuilder(NameFilterPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                                .encoder((msg, buf) -> NameFilterPacket.STREAM_CODEC
-                                                .encode((RegistryFriendlyByteBuf) buf, msg))
-                                .decoder(buf -> NameFilterPacket.STREAM_CODEC.decode((RegistryFriendlyByteBuf) buf))
-                                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
-                                .add();
-
-                CHANNEL.messageBuilder(RequestManagerItemsPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                                .encoder((msg, buf) -> RequestManagerItemsPacket.STREAM_CODEC
-                                                .encode((RegistryFriendlyByteBuf) buf, msg))
-                                .decoder(buf -> RequestManagerItemsPacket.STREAM_CODEC
-                                                .decode((RegistryFriendlyByteBuf) buf))
-                                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
-                                .add();
-
-                CHANNEL.messageBuilder(ManagerItemsUpdatePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                                .encoder((msg, buf) -> ManagerItemsUpdatePacket.STREAM_CODEC
-                                                .encode((RegistryFriendlyByteBuf) buf, msg))
-                                .decoder(buf -> ManagerItemsUpdatePacket.STREAM_CODEC
-                                                .decode((RegistryFriendlyByteBuf) buf))
-                                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
-                                .add();
-
-                CHANNEL.messageBuilder(ExtractItemFromManagerPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                                .encoder((msg, buf) -> ExtractItemFromManagerPacket.STREAM_CODEC
-                                                .encode((RegistryFriendlyByteBuf) buf, msg))
-                                .decoder(buf -> ExtractItemFromManagerPacket.STREAM_CODEC
-                                                .decode((RegistryFriendlyByteBuf) buf))
-                                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
-                                .add();
-
-                CHANNEL.messageBuilder(CancelExtractionFromManagerPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                                .encoder((msg, buf) -> CancelExtractionFromManagerPacket.STREAM_CODEC
-                                                .encode((RegistryFriendlyByteBuf) buf, msg))
-                                .decoder(buf -> CancelExtractionFromManagerPacket.STREAM_CODEC
-                                                .decode((RegistryFriendlyByteBuf) buf))
-                                .consumerMainThread((msg, ctx) -> msg.handle(ctx))
-                                .add();
-        }
-
-        public static void sendToServer(CustomPacketPayload message) {
-                CHANNEL.send(message, PacketDistributor.SERVER.noArg());
-        }
-
-        public static void sendToPlayer(CustomPacketPayload message, ServerPlayer player) {
-                CHANNEL.send(message, PacketDistributor.PLAYER.with(player));
-        }
+    public static void sendToPlayer(CustomPacketPayload message, ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, message);
+    }
 }

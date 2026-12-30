@@ -1,4 +1,4 @@
-# Indexer Mod 
+# Indexer Mod for NeoForge 1.21.1
 <a href="https://modrinth.com/mod/indexer" target="_blank">
   <img src="https://img.shields.io/badge/Modrinth-6F98A8?style=for-the-badge&logo=modrinth&logoColor=white"/>
 </a>
@@ -182,13 +182,13 @@ All interface elements, item names, tooltips, and system messages are fully tran
 
 ## Requirements
 - Minecraft 1.21.1
-- Forge 47.1.0 or higher
+- NeoForge 21.1.269 or higher
 
 ## Installation
-1. Install Minecraft Forge for version 1.21.1.
-2. Download the mod's .jar file.
+1. Install NeoForge 21.1.269 for Minecraft 1.21.1 using Java 21.
+2. Download the NeoForge build of Indexer.
 3. Place the .jar file in the "mods" folder of your Minecraft installation.
-4. Start Minecraft with the Forge profile.
+4. Start Minecraft with the NeoForge profile.
 
 ## Download New Versions
 Download the latest versions of the mod at: `https://www.curseforge.com/minecraft/mc-mods/indexer`
@@ -208,7 +208,7 @@ If you find any problem or have a suggestion to improve the mod, please create a
 4. Provide a descriptive title for the issue.
 5. Describe the problem or suggestion in detail. Include:
    - Version of the mod you are using
-   - Minecraft and Forge version
+   - Minecraft and NeoForge version
    - Steps to reproduce the problem (if it's a bug)
    - Screenshots or logs if possible
 6. Click on "Submit new issue".
@@ -253,6 +253,6 @@ Contributions to the Indexer Mod are welcome! If you'd like to contribute to the
 - Write clear, descriptive commit messages
 - Include comments in your code when necessary
 - Update documentation if needed
-- Make sure your code works with Minecraft 1.21.1 and Forge 47.1.0+
+- Make sure your code works with Minecraft 1.21.1 and NeoForge 21.1.269+
 
 Thank you for helping improve the Indexer Mod!

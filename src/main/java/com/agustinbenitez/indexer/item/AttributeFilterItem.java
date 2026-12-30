@@ -9,9 +9,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.DistExecutor;
 
 import java.util.List;
 
@@ -36,18 +33,10 @@ public class AttributeFilterItem extends Item {
             }
 
             final int finalSlotIndex = slotIndex;
-            openAttributeFilterScreen(itemStack, finalSlotIndex);
+            com.agustinbenitez.indexer.client.ClientSetup.openAttributeFilterScreen(itemStack, finalSlotIndex);
         }
 
         return InteractionResultHolder.success(itemStack);
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private void openAttributeFilterScreen(ItemStack itemStack, int slotIndex) {
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
-            net.minecraft.client.Minecraft.getInstance().setScreen(
-                    new com.agustinbenitez.indexer.screen.AttributeFilterScreen(itemStack, slotIndex));
-        });
     }
 
     @Override

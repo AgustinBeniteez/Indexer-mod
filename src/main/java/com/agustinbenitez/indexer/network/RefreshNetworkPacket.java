@@ -1,6 +1,7 @@
 package com.agustinbenitez.indexer.network;
 
 import com.agustinbenitez.indexer.IndexerMod;
+import com.agustinbenitez.indexer.menu.IndexerControllerNetworkMenu;
 import com.agustinbenitez.indexer.block.entity.IndexerControllerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -8,8 +9,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.event.network.CustomPayloadEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
 
@@ -26,22 +26,17 @@ public record RefreshNetworkPacket(BlockPos controllerPos) implements CustomPack
         return TYPE;
     }
 
-    public void handle(CustomPayloadEvent.Context context) {
-        context.enqueueWork(() -> {
-            ServerPlayer player = context.getSender();
-            if (player != null) {
-                BlockEntity blockEntity = player.level().getBlockEntity(controllerPos);
+    public void handle(IPayloadContext context) {
+        if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof IndexerControllerNetworkMenu menu
+                && menu.stillValid(player) && menu.getBlockEntity().getBlockPos().equals(controllerPos)) {
+            IndexerControllerBlockEntity controller = menu.getBlockEntity();
+            // Force network refresh
+            controller.forceNetworkRefresh();
 
-                if (blockEntity instanceof IndexerControllerBlockEntity controller) {
-                    // Force network refresh
-                    controller.forceNetworkRefresh();
-
-                    // Send updated container list to client
-                    List<IndexerControllerBlockEntity.ContainerNetworkInfo> containers = controller
-                            .getNetworkContainers();
-                    ModNetworking.sendToPlayer(ContainerListUpdatePacket.create(containers), player);
-                }
-            }
-        });
+            // Send updated container list to client
+            List<IndexerControllerBlockEntity.ContainerNetworkInfo> containers = controller
+                    .getNetworkContainers();
+            ModNetworking.sendToPlayer(ContainerListUpdatePacket.create(containers), player);
+        }
     }
 }

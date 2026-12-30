@@ -4,9 +4,8 @@ import com.agustinbenitez.indexer.init.ModBlockEntities;
 import com.agustinbenitez.indexer.menu.IndexerManagerMenu;
 import com.agustinbenitez.indexer.network.ModNetworking;
 import com.agustinbenitez.indexer.network.ManagerItemsUpdatePacket;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -116,9 +115,8 @@ public class IndexerManagerBlockEntity extends RandomizableContainerBlockEntity 
                 continue;
 
             // Usar Capability si está disponible (soporte cofres dobles y mods)
-            var cap = be.getCapability(ForgeCapabilities.ITEM_HANDLER, null);
-            if (cap.isPresent()) {
-                IItemHandler handler = cap.resolve().get();
+            IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, containerPos, null);
+            if (handler != null) {
                 for (int i = 0; i < handler.getSlots(); i++) {
                     aggregateStack(variants, handler.getStackInSlot(i));
                 }
@@ -151,7 +149,7 @@ public class IndexerManagerBlockEntity extends RandomizableContainerBlockEntity 
     }
 
     private String buildVariantKey(ItemStack stack) {
-        ResourceLocation base = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
+        ResourceLocation base = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (base == null)
             return "unknown";
         StringBuilder sb = new StringBuilder(base.toString());
@@ -200,7 +198,7 @@ public class IndexerManagerBlockEntity extends RandomizableContainerBlockEntity 
         try {
             return ResourceLocation.parse(base);
         } catch (Exception e) {
-            return net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(net.minecraft.world.item.Items.AIR);
+            return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(net.minecraft.world.item.Items.AIR);
         }
     }
 
@@ -232,7 +230,7 @@ public class IndexerManagerBlockEntity extends RandomizableContainerBlockEntity 
         if (amount <= 0)
             return;
         ItemStack icon = variantStack.isEmpty()
-                ? new ItemStack(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(itemId))
+                ? new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(itemId))
                 : variantStack.copy();
         if (!icon.isEmpty())
             icon.setCount(1);
@@ -312,7 +310,7 @@ public class IndexerManagerBlockEntity extends RandomizableContainerBlockEntity 
         int toTransferThisTick = Math.min(perTick, remainingRequest);
         ItemStack var = pendingVariantByKey.getOrDefault(nextKey, ItemStack.EMPTY);
         ResourceLocation nextId = var.isEmpty() ? parseBaseIdFromKey(nextKey)
-                : net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(var.getItem());
+                : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(var.getItem());
         int moved = moveFromNetworkIntoInventory(nextId, toTransferThisTick, var);
         if (moved > 0) {
             pendingExtractions.put(nextKey, remainingRequest - moved);
@@ -356,9 +354,8 @@ public class IndexerManagerBlockEntity extends RandomizableContainerBlockEntity 
                 continue;
 
             // Intentar usar Capability primero
-            var cap = be.getCapability(ForgeCapabilities.ITEM_HANDLER, null);
-            if (cap.isPresent()) {
-                IItemHandler handler = cap.resolve().get();
+            IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, containerPos, null);
+            if (handler != null) {
                 for (int i = 0; i < handler.getSlots(); i++) {
                     if (remaining <= 0)
                         break;
@@ -366,7 +363,7 @@ public class IndexerManagerBlockEntity extends RandomizableContainerBlockEntity 
                     if (slot.isEmpty())
                         continue;
 
-                    ResourceLocation key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(slot.getItem());
+                    ResourceLocation key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(slot.getItem());
                     if (key == null || !key.equals(itemId))
                         continue;
                     if (!variantMatches(slot, variantStack))
@@ -399,7 +396,7 @@ public class IndexerManagerBlockEntity extends RandomizableContainerBlockEntity 
                 ItemStack slot = container.getItem(i);
                 if (slot.isEmpty())
                     continue;
-                ResourceLocation key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(slot.getItem());
+                ResourceLocation key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(slot.getItem());
                 if (key == null || !key.equals(itemId))
                     continue;
                 if (!variantMatches(slot, variantStack))

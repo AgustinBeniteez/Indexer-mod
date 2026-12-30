@@ -8,9 +8,9 @@ import com.agustinbenitez.indexer.init.ModItems;
 import com.agustinbenitez.indexer.inventory.IndexerConnectorMenu;
 import com.agustinbenitez.indexer.util.FilterUtils;
 
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -724,9 +724,8 @@ public class IndexerConnectorBlockEntity extends RandomizableContainerBlockEntit
         // Intentar usar IItemHandler (Capability) para inserción universal
         // Esto soluciona problemas con cofres dobles (detectando el inventario
         // completo) y contenedores de mods
-        var cap = containerEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, null);
-        if (cap.isPresent()) {
-            IItemHandler handler = cap.resolve().get();
+        IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
+        if (handler != null) {
             ItemStack result = ItemHandlerHelper.insertItem(handler, remainder, false);
 
             // Si hubo cambios (se insertó algo), marcar el bloque como cambiado

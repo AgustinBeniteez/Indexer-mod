@@ -14,16 +14,16 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.core.registries.Registries;
+import java.util.function.Supplier;
 
 public class ModBlocks {
-    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, IndexerMod.MOD_ID);
+    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(Registries.BLOCK, IndexerMod.MOD_ID);
 
     // Registra el bloque controlador principal del indexador
-    public static final RegistryObject<Block> INDEXER_CONTROLLER = BLOCKS.register("indexer_controller",
+    public static final Supplier<Block> INDEXER_CONTROLLER = BLOCKS.register("indexer_controller",
             () -> new IndexerControllerBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .instrument(NoteBlockInstrument.IRON_XYLOPHONE)
@@ -32,7 +32,7 @@ public class ModBlocks {
                     .sound(SoundType.METAL)));
 
     // Registra el bloque de tubería para conectar componentes
-    public static final RegistryObject<Block> INDEXER_PIPE = BLOCKS.register("indexer_pipe",
+    public static final Supplier<Block> INDEXER_PIPE = BLOCKS.register("indexer_pipe",
             () -> new IndexerPipeBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .instrument(NoteBlockInstrument.IRON_XYLOPHONE)
@@ -41,7 +41,7 @@ public class ModBlocks {
                     .sound(SoundType.METAL)));
 
     // Registra el bloque conector que se coloca en los cofres
-    public static final RegistryObject<Block> INDEXER_CONNECTOR = BLOCKS.register("indexer_connector",
+    public static final Supplier<Block> INDEXER_CONNECTOR = BLOCKS.register("indexer_connector",
             () -> new IndexerConnectorBlock(BlockBehaviour.Properties.of()
                     .noOcclusion()
                     .mapColor(MapColor.METAL)
@@ -51,7 +51,7 @@ public class ModBlocks {
                     .sound(SoundType.METAL)));
                     
     // Registra el bloque DropBox que funciona como un cofre con más capacidad
-    public static final RegistryObject<Block> DROP_BOX = BLOCKS.register("drop_box",
+    public static final Supplier<Block> DROP_BOX = BLOCKS.register("drop_box",
             () -> new DropBoxBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .instrument(NoteBlockInstrument.IRON_XYLOPHONE)
@@ -60,7 +60,7 @@ public class ModBlocks {
                     .sound(SoundType.METAL)));
                     
     // Registra el bloque Extractor que extrae items de contenedores
-    public static final RegistryObject<Block> EXTRACTOR = BLOCKS.register("extractor",
+    public static final Supplier<Block> EXTRACTOR = BLOCKS.register("extractor",
             () -> new ExtractorBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .instrument(NoteBlockInstrument.IRON_XYLOPHONE)
@@ -69,7 +69,7 @@ public class ModBlocks {
                     .sound(SoundType.METAL)));
                     
     // Registra el bloque Manager que muestra y extrae items agregados
-    public static final RegistryObject<Block> INDEXER_MANAGER = BLOCKS.register("indexer_manager",
+    public static final Supplier<Block> INDEXER_MANAGER = BLOCKS.register("indexer_manager",
             () -> new IndexerManagerBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .instrument(NoteBlockInstrument.IRON_XYLOPHONE)
